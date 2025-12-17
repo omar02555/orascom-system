@@ -154,5 +154,36 @@
   body {
     @apply bg-background text-foreground;
     font-family: var(--font-sans);
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+  }
+
+  /* Allow text selection in form inputs */
+  input, textarea, [contenteditable="true"] {
+    -webkit-user-select: text;
+    -moz-user-select: text;
+    -ms-user-select: text;
+    user-select: text;
+  }
+
+  /* Disable image dragging */
+  img {
+    -webkit-user-drag: none;
+    user-drag: none;
+    pointer-events: none;
+  }
+
+  /* Allow pointer events for interactive images */
+  img.interactive {
+    pointer-events: auto;
+  }
+}
+
+/* Print protection */
+@media print {
+  body {
+    display: none !important;
   }
 }
