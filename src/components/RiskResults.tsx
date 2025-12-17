@@ -13,23 +13,20 @@ import RiskBowTieDiagram from "./RiskBowTieDiagram";
 import ExportableBowTieDiagram from "./ExportableBowTieDiagram";
 
 interface Hazard {
-  description: string;
-  who_might_be_harmed: string;
-  consequences: string;
-  likelihood: string;
-  likelihood_score: number;
-  severity: string;
-  severity_score: number;
-  risk_level: string;
-  numerical_risk_level: number;
-  existing_controls: string;
-  proposed_controls: string;
-  residual_likelihood: string;
-  residual_likelihood_score: number;
-  residual_severity: string;
-  residual_severity_score: number;
-  residual_risk_level: string;
-  residual_numerical_risk_level: number;
+  activity: string;
+  potential_hazard: string;
+  unmitigated_likelihood: number;
+  unmitigated_severity: number;
+  unmitigated_risk_rate: number;
+  recommended_control: string;
+  controlled_likelihood: number;
+  controlled_severity: number;
+  controlled_risk_rate: number;
+  // Legacy fields for Bow Tie compatibility
+  description?: string;
+  existing_controls?: string;
+  proposed_controls?: string;
+  consequences?: string;
 }
 
 interface RiskResultsProps {
@@ -45,29 +42,38 @@ interface RiskResultsProps {
   onAssessmentSaved?: (id: string) => void;
 }
 
-const getRiskLevel = (riskLevelText: string): string => {
-  const lowerLevel = riskLevelText?.toLowerCase() || '';
-  if (lowerLevel.includes('level 1') || lowerLevel.includes('high')) {
-    return 'high';
-  } else if (lowerLevel.includes('level 2') || lowerLevel.includes('medium')) {
-    return 'medium';
-  }
+// Get risk level based on Orascom HSE-P-04 matrix
+const getRiskLevel = (riskRate: number): string => {
+  if (riskRate >= 15) return 'high';
+  if (riskRate >= 8) return 'medium';
   return 'low';
 };
 
-const isHighRisk = (riskLevel: string): boolean => {
-  return getRiskLevel(riskLevel) === 'high';
+const getRiskLevelLabel = (riskRate: number): string => {
+  if (riskRate >= 15) return 'HIGH';
+  if (riskRate >= 8) return 'MEDIUM';
+  return 'LOW';
+};
+
+const isHighRisk = (riskRate: number): boolean => {
+  return riskRate >= 15;
 };
 
 const getRiskBadgeVariant = (level: string) => {
   switch (level) {
     case 'high':
-      return 'destructive'; // Red
+      return 'destructive';
     case 'medium':
-      return 'default'; // Yellow
+      return 'default';
     default:
-      return 'secondary'; // Green
+      return 'secondary';
   }
+};
+
+const getRiskCellColor = (riskRate: number): string => {
+  if (riskRate >= 15) return 'bg-destructive/20 text-destructive font-bold';
+  if (riskRate >= 8) return 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400 font-semibold';
+  return 'bg-green-500/20 text-green-700 dark:text-green-400';
 };
 
 export const RiskResults = ({ 
@@ -113,7 +119,6 @@ export const RiskResults = ({
       };
 
       if (currentAssessmentId) {
-        // Update existing assessment
         const { error } = await supabase
           .from('risk_assessments')
           .update(assessmentData)
@@ -125,7 +130,6 @@ export const RiskResults = ({
           description: "Risk assessment updated successfully.",
         });
       } else {
-        // Create new assessment
         const { data: savedData, error } = await supabase
           .from('risk_assessments')
           .insert(assessmentData)
@@ -157,7 +161,7 @@ export const RiskResults = ({
       exportToExcel(data.hazards, activityTitle);
       toast({
         title: "Export Successful",
-        description: "Risk assessment exported to Excel file.",
+        description: "Risk assessment exported to Excel (F-HSE-001 format).",
       });
     } catch (error) {
       toast({
@@ -180,7 +184,7 @@ export const RiskResults = ({
 
     setIsGenerating(true);
     try {
-      const existingDescriptions = data.hazards.map(h => h.description).join('; ');
+      const existingDescriptions = data.hazards.map(h => h.potential_hazard).join('; ');
       
       const { data: newData, error } = await supabase.functions.invoke('assess-risk', {
         body: { 
@@ -221,70 +225,66 @@ export const RiskResults = ({
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, delay: index * 0.05 }}
-      className="bg-card border border-border/50 rounded-lg p-3 space-y-3"
+      className="bg-card border border-border/50 rounded-lg p-4 space-y-3"
     >
       <div className="flex items-start justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-bold text-primary bg-primary/10 px-2 py-0.5 rounded">#{index + 1}</span>
-          <Badge variant={getRiskBadgeVariant(hazard.risk_level?.toLowerCase() || 'medium')} className="text-xs">
-            {hazard.risk_level?.toUpperCase()}
-          </Badge>
-        </div>
-        <span className="text-xs text-muted-foreground">L×S: {hazard.numerical_risk_level}</span>
+        <span className="text-xs font-bold text-primary bg-primary/10 px-2 py-0.5 rounded">#{index + 1}</span>
+        <Badge variant={getRiskBadgeVariant(getRiskLevel(hazard.unmitigated_risk_rate))} className="text-xs">
+          {getRiskLevelLabel(hazard.unmitigated_risk_rate)} ({hazard.unmitigated_risk_rate})
+        </Badge>
       </div>
       
       <div>
-        <p className="text-sm font-medium text-foreground">{hazard.description}</p>
+        <span className="text-xs text-muted-foreground font-medium">Activity</span>
+        <p className="text-sm font-medium text-foreground">{hazard.activity}</p>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 text-xs">
+      <div>
+        <span className="text-xs text-muted-foreground font-medium">Potential Hazard</span>
+        <p className="text-sm text-foreground">{hazard.potential_hazard}</p>
+      </div>
+
+      <div className="grid grid-cols-3 gap-2 text-center bg-muted/30 rounded-lg p-2">
         <div>
-          <span className="text-muted-foreground">Likelihood:</span>
-          <p className="font-medium">{hazard.likelihood} ({hazard.likelihood_score})</p>
+          <span className="text-xs text-muted-foreground block">L</span>
+          <span className="font-bold text-sm">{hazard.unmitigated_likelihood}</span>
         </div>
         <div>
-          <span className="text-muted-foreground">Severity:</span>
-          <p className="font-medium">{hazard.severity} ({hazard.severity_score})</p>
+          <span className="text-xs text-muted-foreground block">S</span>
+          <span className="font-bold text-sm">{hazard.unmitigated_severity}</span>
+        </div>
+        <div className={`rounded ${getRiskCellColor(hazard.unmitigated_risk_rate)}`}>
+          <span className="text-xs block">R</span>
+          <span className="font-bold text-sm">{hazard.unmitigated_risk_rate}</span>
         </div>
       </div>
 
-      <div className="text-xs">
-        <span className="text-muted-foreground">Consequences:</span>
-        <p className="mt-0.5">{hazard.consequences}</p>
-      </div>
-
-      <div className="text-xs">
-        <span className="text-muted-foreground">Who Might Be Harmed:</span>
-        <p className="mt-0.5">{hazard.who_might_be_harmed}</p>
-      </div>
-
-      <div className="text-xs border-t border-border/50 pt-2">
-        <span className="text-muted-foreground">Existing Controls:</span>
-        <p className="mt-0.5 whitespace-pre-wrap">{hazard.existing_controls}</p>
-      </div>
-
-      <div className="text-xs">
-        <div className="flex items-start gap-1.5">
-          <Shield className="h-3 w-3 text-primary mt-0.5 shrink-0" />
+      <div className="border-t border-border/50 pt-3">
+        <div className="flex items-start gap-2">
+          <Shield className="h-4 w-4 text-primary mt-0.5 shrink-0" />
           <div>
-            <span className="text-muted-foreground">Proposed Controls:</span>
-            <p className="mt-0.5 whitespace-pre-wrap">{hazard.proposed_controls}</p>
+            <span className="text-xs text-muted-foreground font-medium">Recommended Control</span>
+            <p className="text-sm whitespace-pre-wrap">{hazard.recommended_control}</p>
           </div>
         </div>
       </div>
 
-      <div className="flex items-center justify-between text-xs border-t border-border/50 pt-2">
+      <div className="grid grid-cols-3 gap-2 text-center bg-green-500/10 rounded-lg p-2">
         <div>
-          <span className="text-muted-foreground">Residual Risk:</span>
-          <Badge variant={getRiskBadgeVariant(hazard.residual_risk_level?.toLowerCase() || 'low')} className="ml-1 text-xs">
-            {hazard.residual_risk_level?.toUpperCase()}
-          </Badge>
+          <span className="text-xs text-muted-foreground block">L</span>
+          <span className="font-bold text-sm">{hazard.controlled_likelihood}</span>
         </div>
-        <span className="text-muted-foreground">R-L×S: {hazard.residual_numerical_risk_level}</span>
+        <div>
+          <span className="text-xs text-muted-foreground block">S</span>
+          <span className="font-bold text-sm">{hazard.controlled_severity}</span>
+        </div>
+        <div className={`rounded ${getRiskCellColor(hazard.controlled_risk_rate)}`}>
+          <span className="text-xs block">R</span>
+          <span className="font-bold text-sm">{hazard.controlled_risk_rate}</span>
+        </div>
       </div>
 
-      {/* Bow Tie Diagram for high-risk hazards */}
-      {isHighRisk(hazard.risk_level) && (
+      {isHighRisk(hazard.unmitigated_risk_rate) && (
         <Dialog>
           <DialogTrigger asChild>
             <Button variant="outline" size="sm" className="w-full mt-2 text-xs gap-1.5">
@@ -296,8 +296,18 @@ export const RiskResults = ({
             <DialogHeader>
               <DialogTitle>Bow Tie Diagram - Hazard #{index + 1}</DialogTitle>
             </DialogHeader>
-            <ExportableBowTieDiagram title={hazard.description} hazardId={`Hazard_${index + 1}`}>
-              <RiskBowTieDiagram hazard={hazard} index={index} />
+            <ExportableBowTieDiagram title={hazard.potential_hazard} hazardId={`Hazard_${index + 1}`}>
+              <RiskBowTieDiagram 
+                hazard={{
+                  description: hazard.potential_hazard,
+                  existing_controls: '',
+                  proposed_controls: hazard.recommended_control,
+                  consequences: `Activity: ${hazard.activity}`,
+                  who_might_be_harmed: '',
+                  risk_level: getRiskLevelLabel(hazard.unmitigated_risk_rate),
+                }} 
+                index={index} 
+              />
             </ExportableBowTieDiagram>
           </DialogContent>
         </Dialog>
@@ -309,9 +319,9 @@ export const RiskResults = ({
     <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div>
-          <h2 className="text-xl sm:text-3xl font-bold text-foreground">Assessment Results</h2>
-          <p className="text-sm sm:text-base text-muted-foreground mt-1 flex items-center gap-2">
-            <span className="inline-block w-2 h-2 bg-primary rounded-full animate-pulse"></span>
+          <h2 className="text-xl sm:text-2xl font-bold text-foreground">Risk Assessment Register</h2>
+          <p className="text-sm text-muted-foreground mt-1 flex items-center gap-2">
+            <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded">F-HSE-001</span>
             {data.hazards.length} hazard{data.hazards.length !== 1 ? 's' : ''} identified
           </p>
         </div>
@@ -343,7 +353,7 @@ export const RiskResults = ({
             onClick={handleGenerateNewHazards}
             disabled={isGenerating}
             size="sm"
-            className="gap-1.5 sm:gap-2 text-xs sm:text-sm bg-primary hover:bg-primary/90 shadow-[0_0_20px_rgba(0,217,163,0.3)] hover:shadow-[0_0_30px_rgba(0,217,163,0.5)] transition-all"
+            className="gap-1.5 sm:gap-2 text-xs sm:text-sm bg-primary hover:bg-primary/90 transition-all"
           >
             {isGenerating ? (
               <Loader2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 animate-spin" />
@@ -362,103 +372,113 @@ export const RiskResults = ({
         ))}
       </div>
 
-      {/* Desktop table view */}
+      {/* Desktop table view - F-HSE-001 format */}
       <div className="hidden sm:block border border-border/50 rounded-lg overflow-hidden shadow-elevated bg-card/50 backdrop-blur-sm">
         <div className="overflow-x-auto">
           <div className="max-h-[70vh] overflow-y-auto">
             <Table>
               <TableHeader className="sticky top-0 bg-card z-10">
-                <TableRow className="border-b border-primary/10 bg-muted/50">
-                  <TableHead className="w-[80px] text-primary font-semibold">#</TableHead>
-                  <TableHead className="min-w-[200px] text-primary font-semibold">Hazard Description</TableHead>
-                  <TableHead className="min-w-[150px] text-primary font-semibold">Who Might Be Harmed</TableHead>
-                  <TableHead className="min-w-[200px] text-primary font-semibold">Consequences</TableHead>
-                  <TableHead className="w-[120px] text-primary font-semibold">Likelihood</TableHead>
-                  <TableHead className="w-[80px] text-primary font-semibold">L Score</TableHead>
-                  <TableHead className="w-[120px] text-primary font-semibold">Severity</TableHead>
-                  <TableHead className="w-[80px] text-primary font-semibold">S Score</TableHead>
-                  <TableHead className="w-[120px] text-primary font-semibold">Risk Level</TableHead>
-                  <TableHead className="w-[80px] text-primary font-semibold">L×S</TableHead>
-                  <TableHead className="min-w-[300px] text-primary font-semibold">Existing Controls</TableHead>
-                  <TableHead className="min-w-[350px] text-primary font-semibold">Proposed Controls (with International Standards)</TableHead>
-                  <TableHead className="w-[140px] text-primary font-semibold">Residual Likelihood</TableHead>
-                  <TableHead className="w-[80px] text-primary font-semibold">R-L Score</TableHead>
-                  <TableHead className="w-[140px] text-primary font-semibold">Residual Severity</TableHead>
-                  <TableHead className="w-[80px] text-primary font-semibold">R-S Score</TableHead>
-                  <TableHead className="w-[140px] text-primary font-semibold">Residual Risk Level</TableHead>
-                  <TableHead className="w-[80px] text-primary font-semibold">R-L×S</TableHead>
-                  <TableHead className="w-[100px] text-primary font-semibold">Actions</TableHead>
+                <TableRow className="border-b border-primary/20">
+                  <TableHead rowSpan={2} className="w-[60px] text-center border-r border-border/50 bg-primary/5 text-primary font-bold">#</TableHead>
+                  <TableHead rowSpan={2} className="min-w-[180px] border-r border-border/50 bg-primary/5 text-primary font-bold">Activity</TableHead>
+                  <TableHead rowSpan={2} className="min-w-[250px] border-r border-border/50 bg-primary/5 text-primary font-bold">Potential Hazards</TableHead>
+                  <TableHead colSpan={3} className="text-center border-r border-border/50 bg-destructive/10 text-destructive font-bold">Unmitigated Risk</TableHead>
+                  <TableHead rowSpan={2} className="min-w-[350px] border-r border-border/50 bg-primary/5 text-primary font-bold">Recommended Control</TableHead>
+                  <TableHead colSpan={3} className="text-center bg-green-500/10 text-green-700 dark:text-green-400 font-bold">Risk after Control</TableHead>
+                  <TableHead rowSpan={2} className="w-[80px] bg-primary/5 text-primary font-bold text-center">Actions</TableHead>
+                </TableRow>
+                <TableRow className="border-b border-primary/10">
+                  <TableHead className="w-[50px] text-center border-r border-border/50 bg-destructive/5 text-destructive font-semibold">L</TableHead>
+                  <TableHead className="w-[50px] text-center border-r border-border/50 bg-destructive/5 text-destructive font-semibold">S</TableHead>
+                  <TableHead className="w-[50px] text-center border-r border-border/50 bg-destructive/5 text-destructive font-semibold">R</TableHead>
+                  <TableHead className="w-[50px] text-center border-r border-border/50 bg-green-500/5 text-green-700 dark:text-green-400 font-semibold">L</TableHead>
+                  <TableHead className="w-[50px] text-center border-r border-border/50 bg-green-500/5 text-green-700 dark:text-green-400 font-semibold">S</TableHead>
+                  <TableHead className="w-[50px] text-center bg-green-500/5 text-green-700 dark:text-green-400 font-semibold">R</TableHead>
                 </TableRow>
               </TableHeader>
-            <TableBody>
-              {data.hazards.map((hazard, index) => (
-                <motion.tr
-                  key={index}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.4, delay: index * 0.05 }}
-                  className="border-b border-border/50 transition-all hover:bg-primary/5 hover:border-primary/20"
-                >
-                  <TableCell className="font-medium text-primary">{index + 1}</TableCell>
-                  <TableCell className="font-medium">{hazard.description}</TableCell>
-                  <TableCell>{hazard.who_might_be_harmed}</TableCell>
-                  <TableCell>{hazard.consequences}</TableCell>
-                  <TableCell>{hazard.likelihood}</TableCell>
-                  <TableCell className="text-center font-semibold text-primary">{hazard.likelihood_score}</TableCell>
-                  <TableCell>{hazard.severity}</TableCell>
-                  <TableCell className="text-center font-semibold text-primary">{hazard.severity_score}</TableCell>
-                  <TableCell>
-                    <Badge variant={getRiskBadgeVariant(hazard.risk_level?.toLowerCase() || 'medium')} className="whitespace-nowrap">
-                      {hazard.risk_level?.toUpperCase()}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-center font-bold text-primary">{hazard.numerical_risk_level}</TableCell>
-                  <TableCell>
-                    <span className="text-sm whitespace-pre-wrap">{hazard.existing_controls}</span>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-start gap-2">
-                      <Shield className="h-4 w-4 text-primary mt-0.5 shrink-0" />
-                      <span className="text-sm whitespace-pre-wrap">{hazard.proposed_controls}</span>
-                    </div>
-                  </TableCell>
-                  <TableCell>{hazard.residual_likelihood}</TableCell>
-                  <TableCell className="text-center font-semibold text-primary">{hazard.residual_likelihood_score}</TableCell>
-                  <TableCell>{hazard.residual_severity}</TableCell>
-                  <TableCell className="text-center font-semibold text-primary">{hazard.residual_severity_score}</TableCell>
-                  <TableCell>
-                    <Badge variant={getRiskBadgeVariant(hazard.residual_risk_level?.toLowerCase() || 'low')} className="whitespace-nowrap">
-                      {hazard.residual_risk_level?.toUpperCase()}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-center font-bold text-primary">{hazard.residual_numerical_risk_level}</TableCell>
-                  <TableCell>
-                    {isHighRisk(hazard.risk_level) && (
-                      <Dialog>
-                        <DialogTrigger asChild>
-                          <Button variant="ghost" size="sm" className="h-7 px-2 text-xs gap-1">
-                            <GitBranch className="h-3 w-3" />
-                            Bow Tie
-                          </Button>
-                        </DialogTrigger>
-                        <DialogContent className="max-w-4xl max-h-[90vh] overflow-auto">
-                          <DialogHeader>
-                            <DialogTitle>Bow Tie Diagram - Hazard #{index + 1}</DialogTitle>
-                          </DialogHeader>
-                          <ExportableBowTieDiagram title={hazard.description} hazardId={`Hazard_${index + 1}`}>
-                            <RiskBowTieDiagram hazard={hazard} index={index} />
-                          </ExportableBowTieDiagram>
-                        </DialogContent>
-                      </Dialog>
-                    )}
-                  </TableCell>
-                </motion.tr>
-              ))}
-            </TableBody>
-          </Table>
+              <TableBody>
+                {data.hazards.map((hazard, index) => (
+                  <motion.tr
+                    key={index}
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.4, delay: index * 0.05 }}
+                    className="border-b border-border/50 transition-all hover:bg-primary/5"
+                  >
+                    <TableCell className="text-center font-bold text-primary border-r border-border/50">{index + 1}</TableCell>
+                    <TableCell className="font-medium border-r border-border/50">{hazard.activity}</TableCell>
+                    <TableCell className="border-r border-border/50">{hazard.potential_hazard}</TableCell>
+                    <TableCell className="text-center font-semibold border-r border-border/50">{hazard.unmitigated_likelihood}</TableCell>
+                    <TableCell className="text-center font-semibold border-r border-border/50">{hazard.unmitigated_severity}</TableCell>
+                    <TableCell className={`text-center border-r border-border/50 ${getRiskCellColor(hazard.unmitigated_risk_rate)}`}>
+                      {hazard.unmitigated_risk_rate}
+                    </TableCell>
+                    <TableCell className="border-r border-border/50">
+                      <div className="flex items-start gap-2">
+                        <Shield className="h-4 w-4 text-primary mt-0.5 shrink-0" />
+                        <span className="text-sm whitespace-pre-wrap">{hazard.recommended_control}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-center font-semibold border-r border-border/50">{hazard.controlled_likelihood}</TableCell>
+                    <TableCell className="text-center font-semibold border-r border-border/50">{hazard.controlled_severity}</TableCell>
+                    <TableCell className={`text-center ${getRiskCellColor(hazard.controlled_risk_rate)}`}>
+                      {hazard.controlled_risk_rate}
+                    </TableCell>
+                    <TableCell className="text-center">
+                      {isHighRisk(hazard.unmitigated_risk_rate) && (
+                        <Dialog>
+                          <DialogTrigger asChild>
+                            <Button variant="ghost" size="sm" className="h-7 px-2 text-xs gap-1">
+                              <GitBranch className="h-3 w-3" />
+                              Bow Tie
+                            </Button>
+                          </DialogTrigger>
+                          <DialogContent className="max-w-4xl max-h-[90vh] overflow-auto">
+                            <DialogHeader>
+                              <DialogTitle>Bow Tie Diagram - Hazard #{index + 1}</DialogTitle>
+                            </DialogHeader>
+                            <ExportableBowTieDiagram title={hazard.potential_hazard} hazardId={`Hazard_${index + 1}`}>
+                              <RiskBowTieDiagram 
+                                hazard={{
+                                  description: hazard.potential_hazard,
+                                  existing_controls: '',
+                                  proposed_controls: hazard.recommended_control,
+                                  consequences: `Activity: ${hazard.activity}`,
+                                  who_might_be_harmed: '',
+                                  risk_level: getRiskLevelLabel(hazard.unmitigated_risk_rate),
+                                }} 
+                                index={index} 
+                              />
+                            </ExportableBowTieDiagram>
+                          </DialogContent>
+                        </Dialog>
+                      )}
+                    </TableCell>
+                  </motion.tr>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
         </div>
       </div>
-    </div>
+
+      {/* Risk Matrix Legend */}
+      <div className="flex flex-wrap gap-4 text-xs text-muted-foreground bg-muted/30 rounded-lg p-3">
+        <span className="font-medium">Risk Levels (HSE-P-04):</span>
+        <span className="flex items-center gap-1">
+          <span className="w-3 h-3 rounded bg-green-500/30"></span>
+          LOW (1-6)
+        </span>
+        <span className="flex items-center gap-1">
+          <span className="w-3 h-3 rounded bg-yellow-500/30"></span>
+          MEDIUM (8-12)
+        </span>
+        <span className="flex items-center gap-1">
+          <span className="w-3 h-3 rounded bg-destructive/30"></span>
+          HIGH (15-25)
+        </span>
+        <span className="ml-auto">L = Likelihood | S = Severity | R = Risk Rate (L × S)</span>
+      </div>
     </div>
   );
 };

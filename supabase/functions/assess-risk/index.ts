@@ -17,14 +17,11 @@ const MAX_EXISTING_HAZARDS_LENGTH = 100000;
 function sanitizeInput(input: string | undefined | null): string {
   if (!input || typeof input !== 'string') return '';
   
-  // Trim whitespace
   let sanitized = input.trim();
-  
-  // Remove potential prompt injection patterns
   sanitized = sanitized
-    .replace(/```/g, '')  // Remove code blocks
-    .replace(/\n{3,}/g, '\n\n')  // Limit consecutive newlines
-    .replace(/[<>]/g, '');  // Remove angle brackets that could be used for injection
+    .replace(/```/g, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .replace(/[<>]/g, '');
   
   return sanitized;
 }
@@ -51,7 +48,6 @@ function validateInputs(body: unknown): {
 
   const data = body as Record<string, unknown>;
 
-  // Validate title (required)
   const title = sanitizeInput(data.title as string);
   if (!title || title.length === 0) {
     throw new Error('Title is required');
@@ -60,34 +56,28 @@ function validateInputs(body: unknown): {
     throw new Error(`Title must be less than ${MAX_TITLE_LENGTH} characters`);
   }
 
-  // Validate description (optional but limited)
   const description = sanitizeInput(data.description as string);
   if (description.length > MAX_DESCRIPTION_LENGTH) {
     throw new Error(`Description must be less than ${MAX_DESCRIPTION_LENGTH} characters`);
   }
 
-  // Validate activity_type (optional but limited)
   const activity_type = sanitizeInput(data.activity_type as string);
   if (activity_type.length > MAX_ACTIVITY_TYPE_LENGTH) {
     throw new Error(`Activity type must be less than ${MAX_ACTIVITY_TYPE_LENGTH} characters`);
   }
 
-  // Validate location (optional but limited)
   const location = sanitizeInput(data.location as string);
   if (location.length > MAX_LOCATION_LENGTH) {
     throw new Error(`Location must be less than ${MAX_LOCATION_LENGTH} characters`);
   }
 
-  // Validate existing_hazards (optional but limited)
   const existing_hazards = sanitizeInput(data.existing_hazards as string);
   if (existing_hazards.length > MAX_EXISTING_HAZARDS_LENGTH) {
     throw new Error(`Existing hazards must be less than ${MAX_EXISTING_HAZARDS_LENGTH} characters`);
   }
 
-  // Validate generate_new (boolean)
   const generate_new = data.generate_new === true;
 
-  // Parse images (optional, max 5)
   const images: UploadedImage[] = Array.isArray(data.images)
     ? data.images.slice(0, 5).filter((img: unknown) => {
         if (!img || typeof img !== 'object') return false;
@@ -105,9 +95,8 @@ serve(async (req) => {
   }
 
   try {
-    console.log('Starting risk assessment generation...');
+    console.log('Starting Orascom HSE-P-04 risk assessment generation...');
     
-    // Verify user authentication
     const authHeader = req.headers.get('Authorization');
     if (!authHeader) {
       console.error('No authorization header provided');
@@ -142,7 +131,6 @@ serve(async (req) => {
     const requestBody = await req.text();
     console.log('Request body length:', requestBody.length);
 
-    // Parse and validate inputs
     let parsedBody: unknown;
     try {
       parsedBody = JSON.parse(requestBody);
@@ -163,7 +151,6 @@ serve(async (req) => {
       throw new Error('LOVABLE_API_KEY is not configured');
     }
 
-    // Build image analysis instructions if images are provided
     let imageAnalysisContext = '';
     if (images.length > 0) {
       imageAnalysisContext = `
@@ -178,7 +165,7 @@ CRITICAL: You MUST analyze ALL provided images and:
 `;
     }
 
-    const prompt = `You are a professional risk assessment expert specializing in workplace safety and international safety standards compliance. You MUST use the EGPC Corporate Risk Matrix for all risk assessments.
+    const prompt = `You are a professional HSE risk assessment expert for Orascom Construction. You MUST use the Orascom HSE-P-04 Risk Matrix for all assessments.
 
 Activity: ${title}
 Description: ${description}
@@ -186,101 +173,70 @@ Activity Type: ${activity_type}
 Location: ${location}
 ${imageAnalysisContext}
 
-CRITICAL REQUIREMENTS FOR HAZARD DESCRIPTIONS:
-1. Each hazard description must be accurate, practical, and scientifically detailed
-2. Use precise technical terminology relevant to the specific industry and activity type
-3. Include specific details about the mechanism of harm, energy sources, or failure modes
-4. Reference actual equipment, processes, materials, or conditions specific to the activity
-5. Avoid generic descriptions - be specific to the exact scenario described
+=== ORASCOM HSE-P-04 RISK MATRIX (5x5) ===
 
-CRITICAL REQUIREMENTS FOR EXISTING CONTROLS:
-1. Describe actual, specific safety measures currently in place
-2. Include details about engineering controls (guards, barriers, ventilation systems, etc.)
-3. Specify administrative controls (procedures, training programs, permits, inspections)
-4. Detail PPE requirements with specific types (e.g., "Class 2 safety helmets with chin straps" not just "helmets")
-5. Reference specific standards being followed (e.g., "OSHA-compliant lockout/tagout procedures")
-6. NEVER use vague or generic statements like "basic safety measures" or "standard precautions"
-7. If no controls exist, explicitly state "No existing controls identified" rather than leaving blank
+SEVERITY SCALE (Consequence) - Use numerical values 1-5:
+1 = Slight health effect / First aid injury
+2 = Minor health effect / Medical treatment / Restricted work case
+3 = Major health effect / >3 days away from work / Temp. or Partial disability
+4 = PTD (Permanent Total Disability) / Single fatality
+5 = Multiple fatalities / Multiple serious injuries
 
-CRITICAL - EGPC Corporate Risk Matrix Guidelines:
+LIKELIHOOD SCALE - Use numerical values 1-5:
+1 = Rare (unlikely to occur)
+2 = Unlikely (could occur at some time)
+3 = Possible (might occur at some time)
+4 = Likely (will probably occur)
+5 = Almost Certain (expected to occur)
 
-LIKELIHOOD SCALE (use these exact terms with numerical values):
-- Rare (1): ≥ 0.0001% to < 0.001% probability (A similar event has not yet occurred)
-- Unlikely (2): ≥ 0.001% to < 0.01% probability (A similar event has occurred somewhere in our industry but not in ENTITIES)
-- Possible (3): ≥ 0.01% to < 0.1% probability (A similar event has occurred at least once in ENTITIES)
-- Likely (4): ≥ 0.1% to < 1% probability (The event likely to occur within the lifetime of 10 similar COMPANIES)
-- Very Likely (5): ≥ 1% to < 10% probability (Has occurred once or twice in the lifetime of the COMPANY)
-- Almost Certain (5): ≥ 10% to ≤ 100% probability (The event likely to occur several times in the lifetime of the COMPANY)
+RISK RATE CALCULATION:
+Risk Rate (R) = Likelihood (L) × Severity (S)
+Range: 1 to 25
 
-SEVERITY SCALE (use these exact terms with numerical values):
-- Notable/F (1): First Aid Case, slight non-prolonged health effect
-- Minor/E (2): Medical Treatment Case, possible short disruption
-- Serious/D (3): Lost Time Injury, reversible disability, minor damage
-- Major/C (4): 2-3 lost-time injuries, partial irreversible disabilities, major damage
-- Catastrophic/B (5): Single fatality potential, serious injury to public, extensive damage
-- Disastrous/A (5): Multiple fatalities potential, catastrophic damage
+RISK LEVELS (based on Risk Rate):
+- LOW: 1-6 (Green) - Risk is tolerable when identified control measures are implemented. Manage for continuous improvement.
+- MEDIUM: 8-12 (Yellow) - Further Risk Reduction Measures should be considered.
+- HIGH/INTOLERABLE: 15-25 (Red) - Seek specialist advice/support. Investigate alternatives. ACTION MUST BE TAKEN IMMEDIATELY.
 
-NUMERICAL RISK LEVEL CALCULATION:
-- Calculate Risk Level = Likelihood (1-5) × Severity (1-5)
-- Numerical range: 1-25
-
-RISK LEVEL CALCULATION (based on EGPC matrix):
-- Level 1 - High (Intolerable): Red zones on matrix - immediate action required within 30 days
-- Level 2 - Medium/High (Tolerable if ALARP): Orange zones - ALARP study required, senior management signoff
-- Level 3 - Medium (Tolerable if ALARP): Yellow zones - monitor and improve controls
-- Low (Broadly acceptable): Green zones - low priority monitoring
+=== OUTPUT FORMAT (F-HSE-001 Risk Assessment Register) ===
 
 Requirements:
-1. ${generate_new ? `CRITICAL: Generate 10 NEW hazards that are COMPLETELY DIFFERENT from these existing ones: ${existing_hazards}. DO NOT repeat or include any hazard similar to the existing ones. Focus on different aspects, different equipment, different processes, different locations within the facility.` : 'Identify at least 10 distinct hazards'}
-2. For each hazard, provide comprehensive analysis including:
-   - Hazard Description: MUST be accurate, practical, and scientifically detailed. Include specific technical details about the mechanism of harm, energy sources involved, specific equipment or materials, and exact conditions that create the hazard. Use industry-specific terminology.
-   - Who Might Be Harmed: identify people at risk (e.g., operators, maintenance staff, visitors, contractors, environment)
-   - Consequences: outline potential outcomes or injuries using EGPC severity definitions
-   - Likelihood: MUST use EGPC terms (Rare, Unlikely, Possible, Likely, Very Likely, Almost Certain)
-   - Likelihood Score: numerical value (1-5) based on EGPC scale
-   - Severity: MUST use EGPC terms (Notable/F, Minor/E, Serious/D, Major/C, Catastrophic/B, Disastrous/A)
-   - Severity Score: numerical value (1-5) based on EGPC scale
-   - Risk Level: MUST use EGPC levels (Level 1 - High, Level 2 - Medium/High, Level 3 - Medium, Low)
-   - Numerical Risk Level: calculated as Likelihood Score × Severity Score (1-25)
-   - Existing Controls: MUST be practical and specific, clearly describing actual measures or actions currently in place. Include specific details about engineering controls, administrative procedures, PPE requirements with exact specifications, and reference relevant standards being followed. AVOID vague statements like "basic precautions" or "standard measures". If no controls exist, state "No existing controls identified".
-   - Proposed Controls: recommended additional controls and improvements that MUST explicitly reference international safety standards
-   
-3. Control Measures Requirements:
-   - Existing Controls: List current safety measures already implemented
-   - Proposed Controls: Each proposed control MUST be linked to one or more international standards or best practices
-   - Reference standards including: OSHA, HSE, ILO, IEEE, ISO, EU-OSHA, CCOHS, TEAMA, API, DGUV
-   - Include engineering controls, administrative controls, and PPE recommendations where applicable
-   - Example format: "Use lockout/tagout procedures as per OSHA 1910.147 and ISO 14118"
-   
-4. Residual Risk Assessment (after applying all proposed controls):
-   - Residual Likelihood: MUST use EGPC terms (Rare, Unlikely, Possible, Likely, Very Likely, Almost Certain)
-   - Residual Likelihood Score: numerical value (1-5)
-   - Residual Severity: MUST use EGPC terms (Notable/F, Minor/E, Serious/D, Major/C, Catastrophic/B, Disastrous/A)
-   - Residual Severity Score: numerical value (1-5)
-   - Residual Risk Level: MUST use EGPC levels (Level 1 - High, Level 2 - Medium/High, Level 3 - Medium, Low)
-   - Residual Numerical Risk Level: calculated as Residual Likelihood Score × Residual Severity Score (1-25)
+1. ${generate_new ? `CRITICAL: Generate 10 NEW hazards that are COMPLETELY DIFFERENT from these existing ones: ${existing_hazards}. DO NOT repeat or include any hazard similar to the existing ones.` : 'Identify at least 10 distinct hazards'}
+2. For each hazard, provide:
+   - activity: The specific activity or task being assessed
+   - potential_hazard: Clear, detailed description of the hazard
+   - unmitigated_likelihood: Likelihood score BEFORE controls (1-5)
+   - unmitigated_severity: Severity score BEFORE controls (1-5)
+   - unmitigated_risk_rate: L × S calculation (1-25)
+   - recommended_control: Detailed control measures with explicit references to international standards (OSHA, ISO, API, NEBOSH, HSE, etc.)
+   - controlled_likelihood: Likelihood score AFTER controls (1-5)
+   - controlled_severity: Severity score AFTER controls (1-5)
+   - controlled_risk_rate: L × S calculation after controls (1-25)
 
-Format your response as JSON with the following structure:
+3. Control Measures Requirements:
+   - Each recommended control MUST reference international standards or best practices
+   - Include engineering controls, administrative controls, and PPE recommendations
+   - Reference standards: OSHA, HSE, ILO, ISO 45001, API, NEBOSH, EU-OSHA
+   - Example: "Implement lockout/tagout procedures per OSHA 1910.147. Use LOTO kits compliant with ISO 14118."
+
+4. Ensure risk reduction:
+   - Controls should reduce either likelihood or severity (or both)
+   - Controlled risk rate should be lower than unmitigated risk rate
+   - Target: Reduce HIGH risks to MEDIUM or LOW
+
+Format your response as JSON:
 {
   "hazards": [
     {
-      "description": "Clear hazard description",
-      "who_might_be_harmed": "Specific groups at risk",
-      "consequences": "Potential outcomes or injuries based on EGPC severity definitions",
-      "likelihood": "EGPC term: Rare/Unlikely/Possible/Likely/Very Likely/Almost Certain",
-      "likelihood_score": 1-5,
-      "severity": "EGPC term: Notable (F)/Minor (E)/Serious (D)/Major (C)/Catastrophic (B)/Disastrous (A)",
-      "severity_score": 1-5,
-      "risk_level": "EGPC level: Level 1 - High/Level 2 - Medium High/Level 3 - Medium/Low",
-      "numerical_risk_level": "Likelihood Score × Severity Score (1-25)",
-      "existing_controls": "Current safety measures already in place",
-      "proposed_controls": "Recommended additional measures with explicit references to international standards (e.g., OSHA 1910.147, ISO 45001)",
-      "residual_likelihood": "EGPC term: Rare/Unlikely/Possible/Likely/Very Likely/Almost Certain",
-      "residual_likelihood_score": 1-5,
-      "residual_severity": "EGPC term: Notable (F)/Minor (E)/Serious (D)/Major (C)/Catastrophic (B)/Disastrous (A)",
-      "residual_severity_score": 1-5,
-      "residual_risk_level": "EGPC level: Level 1 - High/Level 2 - Medium High/Level 3 - Medium/Low",
-      "residual_numerical_risk_level": "Residual Likelihood Score × Residual Severity Score (1-25)"
+      "activity": "Specific activity/task description",
+      "potential_hazard": "Detailed hazard description",
+      "unmitigated_likelihood": 1-5,
+      "unmitigated_severity": 1-5,
+      "unmitigated_risk_rate": 1-25,
+      "recommended_control": "Detailed controls with international standard references (e.g., OSHA 1910.147, ISO 45001)",
+      "controlled_likelihood": 1-5,
+      "controlled_severity": 1-5,
+      "controlled_risk_rate": 1-25
     }
   ]
 }`;
@@ -288,14 +244,12 @@ Format your response as JSON with the following structure:
     console.log('Calling Lovable AI Gateway...');
     
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 180000); // 3 minute timeout
+    const timeoutId = setTimeout(() => controller.abort(), 180000);
 
-    // Build multimodal content array
     const contentArray: Array<{ type: string; text?: string; image_url?: { url: string } }> = [
       { type: 'text', text: prompt }
     ];
 
-    // Add images if provided
     for (const img of images) {
       contentArray.push({
         type: 'image_url',
@@ -347,7 +301,6 @@ Format your response as JSON with the following structure:
     
     let content = data.choices[0].message.content;
     
-    // Strip markdown code blocks if present
     if (content.startsWith('```')) {
       content = content.replace(/^```json?\n?/, '').replace(/\n?```$/, '');
     }
@@ -370,7 +323,6 @@ Format your response as JSON with the following structure:
       );
     }
     
-    // Return validation errors as 400 Bad Request
     if (error instanceof Error && (
       error.message.includes('required') || 
       error.message.includes('must be less than') ||
