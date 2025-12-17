@@ -26,15 +26,9 @@ export function AppSidebar() {
     <Sidebar collapsible="icon" className="border-r border-sidebar-border bg-sidebar">
       <SidebarHeader className="p-4">
         <div className={cn("flex items-center gap-3 transition-all duration-200", collapsed && "justify-center")}>
-          <div className={cn("shrink-0 rounded-lg overflow-hidden bg-background p-1", collapsed ? "h-10 w-10" : "h-14 w-auto max-w-[180px]")}>
+          <div className={cn("shrink-0 rounded-lg overflow-hidden bg-white p-2", collapsed ? "h-12 w-12" : "h-16 w-auto min-w-[160px]")}>
             <img src={logo} alt="Orascom Construction Logo" className="h-full w-full object-contain" />
           </div>
-          {!collapsed && (
-            <div className="flex flex-col">
-              <span className="font-bold text-sm text-sidebar-foreground tracking-tight leading-tight">Risk Management</span>
-              <span className="text-xs text-sidebar-foreground/60">HSE System</span>
-            </div>
-          )}
         </div>
       </SidebarHeader>
 

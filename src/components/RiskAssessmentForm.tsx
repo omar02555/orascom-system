@@ -82,7 +82,7 @@ export const RiskAssessmentForm = ({ onResults, initialData }: RiskAssessmentFor
       });
       toast({
         title: "Assessment Complete",
-        description: `Identified ${data.hazards?.length || 0} potential hazards using EGPC Corporate Risk Matrix.`,
+        description: `Identified ${data.hazards?.length || 0} potential hazards using Orascom HSE-P-04 Risk Matrix.`,
       });
     } catch (error) {
       console.error('Error:', error);
