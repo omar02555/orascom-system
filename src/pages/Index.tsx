@@ -48,7 +48,7 @@ const Index = () => {
   return (
     <AppLayout
       title="Risk Assessment"
-      subtitle="AI-powered hazard identification using EGPC Corporate Risk Matrix"
+      subtitle="AI-powered hazard identification using Orascom HSE-P-04 Risk Matrix"
       icon={<ShieldCheck className="h-5 w-5 text-primary" />}
     >
       <div className="space-y-6">

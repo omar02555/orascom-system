@@ -7,7 +7,8 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
-import { Loader2, ShieldCheck } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import logo from '@/assets/orascom-logo.png';
 
 // Input validation schemas
 const emailSchema = z.string().trim().email({ message: "Invalid email address" }).max(255, { message: "Email must be less than 255 characters" });
@@ -125,8 +126,8 @@ const Auth = () => {
       <Card className="w-full max-w-md bg-card/40 backdrop-blur-xl border-primary/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.1)]">
         <CardHeader className="text-center space-y-4">
           <div className="flex justify-center">
-            <div className="p-3 rounded-xl bg-primary/10">
-              <ShieldCheck className="h-8 w-8 text-primary" />
+            <div className="p-3 rounded-xl bg-white">
+              <img src={logo} alt="Orascom Construction" className="h-12 w-auto object-contain" />
             </div>
           </div>
           <CardTitle className="text-2xl font-bold">
@@ -134,8 +135,8 @@ const Auth = () => {
           </CardTitle>
           <CardDescription>
             {isLogin 
-              ? 'Sign in to access your risk assessments' 
-              : 'Sign up to start creating risk assessments'}
+              ? 'Sign in to Orascom Risk Management System' 
+              : 'Sign up to access Orascom Risk Management System'}
           </CardDescription>
         </CardHeader>
         <CardContent>
