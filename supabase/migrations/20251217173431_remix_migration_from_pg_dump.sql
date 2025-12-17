@@ -65,6 +65,31 @@ CREATE TABLE public.hazid_studies (
 
 
 --
+-- Name: hazop_studies; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.hazop_studies (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    user_id uuid NOT NULL,
+    title text NOT NULL,
+    study_description text,
+    purpose text,
+    scope_in text,
+    scope_out text,
+    facility_type text,
+    lifecycle_phase text,
+    operating_parameters jsonb DEFAULT '{}'::jsonb,
+    pnid_information text,
+    pnid_equipment text,
+    pnid_control_loops text,
+    nodes jsonb DEFAULT '[]'::jsonb,
+    deviations jsonb DEFAULT '[]'::jsonb,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
 -- Name: risk_assessments; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -90,6 +115,14 @@ ALTER TABLE ONLY public.hazid_studies
 
 
 --
+-- Name: hazop_studies hazop_studies_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.hazop_studies
+    ADD CONSTRAINT hazop_studies_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: risk_assessments risk_assessments_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -102,6 +135,13 @@ ALTER TABLE ONLY public.risk_assessments
 --
 
 CREATE TRIGGER update_hazid_studies_updated_at BEFORE UPDATE ON public.hazid_studies FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+
+--
+-- Name: hazop_studies update_hazop_studies_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER update_hazop_studies_updated_at BEFORE UPDATE ON public.hazop_studies FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 
 
 --
@@ -119,6 +159,13 @@ CREATE POLICY "Users can create their own HAZID studies" ON public.hazid_studies
 
 
 --
+-- Name: hazop_studies Users can create their own HAZOP studies; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY "Users can create their own HAZOP studies" ON public.hazop_studies FOR INSERT WITH CHECK ((auth.uid() = user_id));
+
+
+--
 -- Name: risk_assessments Users can create their own risk assessments; Type: POLICY; Schema: public; Owner: -
 --
 
@@ -130,6 +177,13 @@ CREATE POLICY "Users can create their own risk assessments" ON public.risk_asses
 --
 
 CREATE POLICY "Users can delete their own HAZID studies" ON public.hazid_studies FOR DELETE USING ((auth.uid() = user_id));
+
+
+--
+-- Name: hazop_studies Users can delete their own HAZOP studies; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY "Users can delete their own HAZOP studies" ON public.hazop_studies FOR DELETE USING ((auth.uid() = user_id));
 
 
 --
@@ -147,6 +201,13 @@ CREATE POLICY "Users can update their own HAZID studies" ON public.hazid_studies
 
 
 --
+-- Name: hazop_studies Users can update their own HAZOP studies; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY "Users can update their own HAZOP studies" ON public.hazop_studies FOR UPDATE USING ((auth.uid() = user_id));
+
+
+--
 -- Name: risk_assessments Users can update their own risk assessments; Type: POLICY; Schema: public; Owner: -
 --
 
@@ -161,6 +222,13 @@ CREATE POLICY "Users can view their own HAZID studies" ON public.hazid_studies F
 
 
 --
+-- Name: hazop_studies Users can view their own HAZOP studies; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY "Users can view their own HAZOP studies" ON public.hazop_studies FOR SELECT USING ((auth.uid() = user_id));
+
+
+--
 -- Name: risk_assessments Users can view their own risk assessments; Type: POLICY; Schema: public; Owner: -
 --
 
@@ -172,6 +240,12 @@ CREATE POLICY "Users can view their own risk assessments" ON public.risk_assessm
 --
 
 ALTER TABLE public.hazid_studies ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: hazop_studies; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.hazop_studies ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: risk_assessments; Type: ROW SECURITY; Schema: public; Owner: -
