@@ -3,8 +3,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Download, Loader2, Save, GitBranch, Plus } from "lucide-react";
+import { Download, Loader2, Save, GitBranch, Plus, FileText } from "lucide-react";
 import { exportHazopToExcel } from "@/utils/exportHazopToExcel";
+import { exportHazopToPdf } from "@/utils/exportHazopToPdf";
 import type { HazopDeviation } from "@/pages/HazopStudy";
 import type { HazopFormData } from "@/components/HazopForm";
 import { motion } from "framer-motion";
@@ -82,6 +83,10 @@ const HazopResults = ({
 
   const handleExport = () => {
     exportHazopToExcel(deviations, formData.title || 'HAZOP_Study');
+  };
+
+  const handleExportPdf = () => {
+    exportHazopToPdf(deviations, formData, formData.title || 'HAZOP_Study');
   };
 
   const handleSave = async () => {
@@ -300,11 +305,21 @@ const HazopResults = ({
             <Button 
               onClick={handleExport}
               size="sm"
+              variant="outline"
               className="shadow-lg hover:shadow-xl transition-all duration-300 flex-1 sm:flex-none text-xs sm:text-sm h-8 sm:h-9"
             >
               <Download className="mr-1 sm:mr-2 h-3 w-3 sm:h-4 sm:w-4" />
-              <span className="hidden xs:inline">Export to Excel</span>
-              <span className="xs:hidden">Export</span>
+              <span className="hidden xs:inline">Excel</span>
+              <span className="xs:hidden">XLS</span>
+            </Button>
+            <Button 
+              onClick={handleExportPdf}
+              size="sm"
+              className="shadow-lg hover:shadow-xl transition-all duration-300 flex-1 sm:flex-none text-xs sm:text-sm h-8 sm:h-9"
+            >
+              <FileText className="mr-1 sm:mr-2 h-3 w-3 sm:h-4 sm:w-4" />
+              <span className="hidden xs:inline">PDF Report</span>
+              <span className="xs:hidden">PDF</span>
             </Button>
           </div>
         </CardHeader>
