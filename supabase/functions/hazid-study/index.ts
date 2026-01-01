@@ -250,7 +250,7 @@ Use this context to identify human factors hazards (fatigue, training gaps, comm
 `;
     }
 
-    const prompt = `You are a Senior Process Safety Management (PSM) Consultant conducting a HAZID Study aligned with EGPC Corporate Risk Matrix standards and international safety regulations.
+    const prompt = `You are a Senior Process Safety Management (PSM) Consultant conducting a HAZID Study aligned with Orascom Corporate Risk Matrix (HSE-P-04) standards and international safety regulations.
 
 INPUTS:
 - Title: ${title}
@@ -305,7 +305,7 @@ You MUST use BOTH:
    - For Start-up Phase: Improper Sequence, Cold Equipment, Purging Failure
    - For Maintenance: Isolation Failure, LOTO Breach, Residual Hazards
 
-=== EGPC CORPORATE RISK MATRIX REFERENCE ===
+=== ORASCOM CORPORATE RISK MATRIX (HSE-P-04) ===
 
 LIKELIHOOD SCALE (Numerical Code):
 1 = Rare (May occur only in exceptional circumstances)
@@ -325,6 +325,7 @@ F = Notable (Near miss, Negligible environmental impact, <$10K loss)
 
 RISK RANKING FORMAT: Use "[Number][Letter] ([Likelihood Term]/[Severity Term])"
 Examples: "3C (Possible/Major)", "1A (Rare/Disastrous)", "5B (Very Likely/Catastrophic)", "2D (Unlikely/Serious)"
+Note: Follow Orascom HSE-P-04 risk matrix guidelines.
 
 === DYNAMIC TARGET DATE ASSIGNMENT ===
 CRITICAL: Assign target_date based on hazard urgency using this logic:
@@ -399,15 +400,15 @@ For each hazard provide ALL fields:
 - top_event: the top event
 - consequences: safety/environment/asset impacts
 - assess_for: what to assess
-- risk_ranking_initial: EGPC format e.g. "3C (Possible/Major)"
+- risk_ranking_initial: Orascom format e.g. "3C (Possible/Major)"
 - initial_risk: { likelihood: "Possible", severity: "Major" }
 - mah: "Yes" or "No"
 - existing_controls: current controls WITH STANDARD REFERENCES (e.g., "PSV set at 150 psig per API 520")
 - current_risk: { likelihood: "", severity: "" }
-- risk_ranking_current: EGPC format e.g. "2C (Unlikely/Major)"
+- risk_ranking_current: Orascom format e.g. "2C (Unlikely/Major)"
 - recommendations: array of EXACTLY 5 recommendations, EACH WITH STANDARD REFERENCE
 - residual_risk: { likelihood: "", severity: "" }
-- risk_ranking_residual: EGPC format e.g. "1D (Rare/Serious)"
+- risk_ranking_residual: Orascom format e.g. "1D (Rare/Serious)"
 - action_party: responsible party
 - target_date: "Within 30 days", "Within 60 days", or "Within 90 days" based on urgency logic above
 

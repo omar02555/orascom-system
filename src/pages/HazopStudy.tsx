@@ -7,7 +7,7 @@ import { ClipboardList, History, ChevronDown } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Button } from "@/components/ui/button";
 
-// EGPC Risk Assessment Structure
+// Orascom HSE-P-04 Risk Assessment Structure
 export interface RiskAssessment {
   likelihood: number;  // 1-6
   severity: string;    // A-F
@@ -134,7 +134,7 @@ const HazopStudy = () => {
   return (
     <AppLayout
       title="HAZOP Study"
-      subtitle="IEC 61882 / EGPC-PSM-GL-005 Compliant HAZOP Analysis"
+      subtitle="IEC 61882 / Orascom HSE-P-04 Compliant HAZOP Analysis"
       icon={<ClipboardList className="h-5 w-5 text-primary" />}
     >
       <div className="space-y-6">

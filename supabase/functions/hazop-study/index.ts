@@ -355,7 +355,7 @@ Consider less common but credible scenarios, startup/shutdown modes, maintenance
 `;
     }
 
-    const prompt = `You are a certified HAZOP Facilitator conducting a HAZOP Study in accordance with IEC 61882, EGPC-PSM-GL-005 (HAZOP Guideline – May 2022), and international best practices.
+    const prompt = `You are a certified HAZOP Facilitator conducting a HAZOP Study in accordance with IEC 61882, Orascom HSE-P-04 Guidelines, and international best practices.
 
 === STUDY INFORMATION ===
 Title: ${title}
@@ -390,7 +390,7 @@ STANDARD GUIDEWORDS (Apply to each parameter):
 PARAMETERS TO CONSIDER:
 - Flow, Pressure, Temperature, Level, Composition, Phase, Viscosity, pH, Reaction, Time, Sequence, Speed, Frequency, Mixing, Addition, Separation, Information, Communication
 
-=== EGPC CORPORATE RISK MATRIX ===
+=== ORASCOM CORPORATE RISK MATRIX (HSE-P-04) ===
 
 LIKELIHOOD SCALE (use NUMBER only):
 1 = Rare (May occur only in exceptional circumstances)
@@ -410,7 +410,7 @@ F = Notable (Near miss, Negligible environmental impact, <$10K loss)
 
 RISK CALCULATION:
 - Risk = Likelihood × Severity (format: "3C", "1A", "5B", etc.)
-- Level determination based on EGPC Matrix:
+- Level determination based on Orascom Matrix:
   * HIGH: Any A or B severity, OR likelihood >= 4 with C/D severity
   * MEDIUM: C/D severity with likelihood 2-3, OR E severity with likelihood >= 4
   * LOW: E/F severity with likelihood 1-3
@@ -436,7 +436,7 @@ Each safeguard and recommendation MUST reference specific standards:
 
 === OUTPUT REQUIREMENTS ===
 
-Generate a HAZOP WORKSHEET per EGPC Annex C format.
+Generate a HAZOP WORKSHEET per Orascom standard format.
 
 ${generate_additional ? 'Generate EXACTLY 10 NEW deviations.' : `Generate 2-3 deviations per node (total ${Math.min(nodes.length, 5) * 3} deviations maximum).
 ${nodes.length === 0 ? 'Create 2 logical process nodes and generate 3 deviations each.' : `Focus on the first ${Math.min(nodes.length, 5)} nodes.`}`}
