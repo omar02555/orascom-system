@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheck, FileSearch, AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const MobileBottomNav = () => {
@@ -10,6 +10,16 @@ export const MobileBottomNav = () => {
       label: "Risk Assessment",
       href: "/",
       icon: ShieldCheck,
+    },
+    {
+      label: "HAZOP",
+      href: "/hazop",
+      icon: FileSearch,
+    },
+    {
+      label: "HAZID",
+      href: "/hazid",
+      icon: AlertTriangle,
     },
   ];
 

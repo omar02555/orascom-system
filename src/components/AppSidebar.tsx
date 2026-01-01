@@ -1,4 +1,4 @@
-import { ShieldCheck, ChevronLeft, ChevronRight } from "lucide-react";
+import { ShieldCheck, ChevronLeft, ChevronRight, FileSearch, AlertTriangle } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -11,6 +11,16 @@ const navItems = [{
   url: "/",
   icon: ShieldCheck,
   description: "HSE-P-04 risk analysis"
+}, {
+  title: "HAZOP Study",
+  url: "/hazop",
+  icon: FileSearch,
+  description: "Hazard & Operability"
+}, {
+  title: "HAZID Study",
+  url: "/hazid",
+  icon: AlertTriangle,
+  description: "Hazard Identification"
 }];
 
 export function AppSidebar() {
