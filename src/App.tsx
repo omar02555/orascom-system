@@ -8,6 +8,8 @@ import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { useSecurityProtection } from "@/hooks/useSecurityProtection";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
+import HazopStudy from "./pages/HazopStudy";
+import HazidStudy from "./pages/HazidStudy";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -23,6 +25,16 @@ const AppContent = () => {
           <Route path="/" element={
             <ProtectedRoute>
               <Index />
+            </ProtectedRoute>
+          } />
+          <Route path="/hazop" element={
+            <ProtectedRoute>
+              <HazopStudy />
+            </ProtectedRoute>
+          } />
+          <Route path="/hazid" element={
+            <ProtectedRoute>
+              <HazidStudy />
             </ProtectedRoute>
           } />
           <Route path="*" element={<NotFound />} />
