@@ -188,7 +188,7 @@ const HazopForm = ({
         onDeviationsGenerated(data.deviations);
         toast({
           title: "HAZOP Study Generated",
-          description: `Successfully generated ${data.deviations.length} deviations per EGPC/IEC 61882 methodology.`,
+          description: `Successfully generated ${data.deviations.length} deviations per Orascom HSE/IEC 61882 methodology.`,
         });
       } else {
         throw new Error('No deviations returned from API');
@@ -215,7 +215,7 @@ const HazopForm = ({
               HAZOP Study Input
             </CardTitle>
             <CardDescription>
-              IEC 61882 / EGPC-PSM-GL-005 Compliant Analysis
+              IEC 61882 / Orascom HSE-P-04 Compliant Analysis
             </CardDescription>
           </div>
           <Button

@@ -89,7 +89,7 @@ const HazidStudy = () => {
   return (
     <AppLayout
       title="HAZID Study"
-      subtitle="Professional Hazard Identification aligned with EGPC Standards"
+      subtitle="Professional Hazard Identification aligned with Orascom HSE Standards"
       icon={<FileText className="h-5 w-5 text-primary" />}
     >
       <div className="space-y-6">

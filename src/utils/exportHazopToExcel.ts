@@ -2,7 +2,7 @@ import * as XLSX from 'xlsx';
 import type { HazopDeviation } from '@/pages/HazopStudy';
 
 export const exportHazopToExcel = (deviations: HazopDeviation[], studyTitle: string) => {
-  // Create worksheet data with EGPC Annex C format
+  // Create worksheet data with Orascom standard format
   const worksheetData = [
     // Header Row 1 - Main headers
     [

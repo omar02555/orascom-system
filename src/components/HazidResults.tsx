@@ -14,7 +14,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import BowTieDiagram from "./BowTieDiagram";
 import ExportableBowTieDiagram from "./ExportableBowTieDiagram";
 
-// Get risk severity color based on EGPC code (A-F)
+// Get risk severity color based on Orascom code (A-F)
 const getRiskBadgeClass = (riskRanking: string | undefined): string => {
   if (!riskRanking) return "bg-muted text-muted-foreground";
   
@@ -450,7 +450,7 @@ const HazidResults = ({ hazards, onHazardsUpdated, formData, studyId, onStudySav
 
           {/* Risk Matrix Legend */}
           <div className="mt-6 pt-4 border-t border-border/50">
-            <h4 className="text-sm font-semibold text-foreground mb-3">EGPC Risk Ranking Legend</h4>
+            <h4 className="text-sm font-semibold text-foreground mb-3">Orascom Risk Ranking Legend</h4>
             <div className="flex flex-wrap gap-3">
               <div className="flex items-center gap-2">
                 <Badge className="bg-[hsl(var(--risk-critical))] text-white text-xs">A/B</Badge>

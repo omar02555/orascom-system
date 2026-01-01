@@ -15,7 +15,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import BowTieDiagram from "./BowTieDiagram";
 import ExportableBowTieDiagram from "./ExportableBowTieDiagram";
 
-// Get risk level color based on EGPC level
+// Get risk level color based on Orascom risk level
 const getRiskLevelClass = (level: string | undefined): string => {
   if (!level) return "bg-muted text-muted-foreground";
   
@@ -41,7 +41,7 @@ const getRiskBadgeClass = (risk: string | undefined): string => {
   const likelihood = parseInt(match[1]);
   const severity = match[2].toUpperCase();
   
-  // EGPC Risk Matrix - High risk combinations
+  // Orascom Risk Matrix - High risk combinations
   if (severity === 'A' || severity === 'B') {
     return "bg-[hsl(var(--risk-critical))] text-white";
   }
@@ -404,7 +404,7 @@ const HazopResults = ({
             ))}
           </div>
 
-          {/* Desktop Table View - EGPC Annex C Format */}
+          {/* Desktop Table View - Orascom Standard Format */}
           <div className="hidden lg:block overflow-x-auto max-w-full rounded-lg border border-border/50">
             <div className="max-h-[70vh] overflow-y-auto">
               <Table className="w-full text-xs">
