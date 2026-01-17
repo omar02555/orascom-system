@@ -17,10 +17,13 @@ const ServiceSuspended = () => {
           {/* English Section */}
           <div className="text-center mb-8">
             <h1 className="text-2xl md:text-3xl font-bold text-destructive mb-4 uppercase tracking-wide">
-              Service Temporarily Suspended
+              SYSTEM SUSPENDED - LEGAL NOTICE
             </h1>
             <p className="text-foreground leading-relaxed">
-              This application service is currently suspended. Access is restricted due to a pending administrative update or license renewal. If you are a user from Orascom, please contact your primary service provider or technical vendor to resolve this status.
+              Access to this platform has been terminated by the Intellectual Property Owner.
+This application is operating under an unauthorized license. The vendor responsible for providing this software has failed to comply with the Transfer of Ownership agreement.
+
+Action Required: Please contact your project vendor immediately to resolve this dispute.
             </p>
           </div>
 
@@ -29,10 +32,13 @@ const ServiceSuspended = () => {
           {/* Arabic Section */}
           <div className="text-center mb-8" dir="rtl">
             <h2 className="text-2xl md:text-3xl font-bold text-destructive mb-4">
-              الخدمة معلقة مؤقتاً
+             إشعار قانوني: تم إيقاف الخدمة
             </h2>
             <p className="text-foreground leading-relaxed">
-              تم تعليق العمل بهذا النظام مؤقتاً. الوصول مقيد حالياً لإجراء تحديثات إدارية أو لتجديد تراخيص الاستخدام. إذا كنت مستخدماً من طرف شركة أوراسكوم، يرجى التواصل مع المورد الفني المسؤول عن النظام لمعالجة حالة الوصول.
+             تم تعليق الوصول إلى هذا النظام بواسطة المالك الأصلي لحقوق الملكية الفكرية.
+هذا التطبيق يعمل حالياً بموجب ترخيص غير صالح، حيث لم يلتزم الطرف المورد (Vendor) بشروط اتفاقية نقل الملكية وحقوق الاستخدام.
+
+إجراء مطلوب: يرجى الرجوع فوراً إلى الجهة الموردة للنظام لتسوية هذا النزاع القانوني.
             </p>
           </div>
 
@@ -40,6 +46,7 @@ const ServiceSuspended = () => {
           <div className="text-center pt-4 border-t border-destructive/20">
             <code className="text-sm font-mono text-destructive/80 tracking-wider">
               Status Code: ADMIN_SUSP_01
+              Code: IP_VIOLATION_403
             </code>
           </div>
         </CardContent>
